@@ -1,14 +1,20 @@
 # PROJECT: STRIKER server, Phase 6.4 + accounts
 
 ## Status
-- `npm test`: 52 checks pass (29 multiplayer, 23 account and security).
+- `npm test`: 58 checks pass (29 multiplayer, 29 account, security and upgrade).
 - Account screens checked in headless Chromium with 3D rendering stubbed out; their looks and phone layout are NOT checked.
 - **Public internet play, Docker build and Render deploy: NOT TESTED.** Phase 6.4 stays open until the friend test passes.
+
+## Upgrading from the email version
+The server upgrades the database by itself on first start. Usernames, passwords, recovery codes, sessions and progress are kept; emails are removed.
+Players who logged in by email must now use their username.
+It first writes a backup beside the database (`striker.db.before-no-email-<time>`). **The backup still contains emails**: delete it once you are satisfied.
+Deploy to the SAME service and disk, so the existing database is found. To roll back, stop the server, restore the backup over `striker.db` (remove `striker.db-wal` and `-shm`) and deploy the old code.
 
 ## Accounts
 - Online play needs a login; local 1v1 and 2v2 do not. Open the game from the server's address, not as a local file.
 - Passwords: salted scrypt. Sessions: 30 days, HttpOnly SameSite=Strict cookie, stored hashed.
-- Recovery: a one-time code shown at sign-up. There is no email reset, and emails are not verified. Losing both password and code loses the account.
+- Recovery: a one-time code shown at sign-up. There is no other way to reset a password. Losing both password and code loses the account.
 - Guest progress (in the browser) and account progress are separate. Guest progress is not imported, because it can be edited.
 - Account Puzzle Pieces come from online wins (1 per 5) and redeem codes. Local matches earn nothing while logged in.
 - Codes: set `CODES=WELCOME:5,LAUNCH:10` (name:pieces), once per account.

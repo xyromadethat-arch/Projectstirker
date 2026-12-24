@@ -1,5 +1,5 @@
 // one client per process. "bot" speaks the protocol; "game" runs the real page scripts (rendering stubbed).
-const register=async(port,name)=>(await fetch('http://localhost:'+port+'/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:name,email:name+'@test.dev',password:'password123',confirm:'password123'})})).headers.get('set-cookie').split(';')[0];
+const register=async(port,name)=>(await fetch('http://localhost:'+port+'/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:name,password:'password123',confirm:'password123'})})).headers.get('set-cookie').split(';')[0];
 const [,,kind,port]=process.argv,url='ws://localhost:'+port;let ws,snaps=[],inbox=[];
 if(kind==='bot'){let cookie;const open=async name=>{cookie=cookie||await register(port,name);return new Promise((r,j)=>{ws=new WebSocket(url,{headers:{cookie}});ws.onopen=r;ws.onerror=()=>j(Error('connect failed'));ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='snap'){snaps.push(d.s);if(snaps.length>600)snaps.shift()}else inbox.push(d)}})};
  setInterval(()=>ws&&ws.readyState===1&&ws.send('{"type":"ping"}'),2000);

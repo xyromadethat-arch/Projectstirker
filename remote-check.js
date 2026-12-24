@@ -3,7 +3,7 @@ const url=(process.argv[2]||'http://localhost:8080').replace(/^http/,'ws');
 const die=m=>{console.log('FAIL '+m);process.exit(1)};setTimeout(()=>die('timed out'),120000);
 const http=url.replace(/^ws/,'http'),PW=require('crypto').randomBytes(12).toString('hex');
 const post=(p,body,cookie='')=>fetch(http.replace(/\/$/,'')+'/api/'+p,{method:'POST',headers:{'content-type':'application/json',cookie},body:JSON.stringify(body)});
-const client=async()=>{const n='chk_'+require('crypto').randomBytes(5).toString('hex'),r=await post('register',{username:n,email:n+'@check.invalid',password:PW,confirm:PW});if(!r.ok)die('register: '+(await r.json()).error);const cookie=r.headers.get('set-cookie').split(';')[0];return new Promise(res=>{const ws=new WebSocket(url,{headers:{cookie}}),q=[];let wake;ws.onerror=()=>die('cannot connect to '+url);
+const client=async()=>{const n='chk_'+require('crypto').randomBytes(5).toString('hex'),r=await post('register',{username:n,password:PW,confirm:PW});if(!r.ok)die('register: '+(await r.json()).error);const cookie=r.headers.get('set-cookie').split(';')[0];return new Promise(res=>{const ws=new WebSocket(url,{headers:{cookie}}),q=[];let wake;ws.onerror=()=>die('cannot connect to '+url);
  ws.onmessage=e=>{q.push(JSON.parse(e.data));wake&&wake()};
  ws.onopen=()=>res({remove:()=>post('delete',{password:PW},cookie),send:o=>ws.send(JSON.stringify(o)),close:()=>ws.close(),async next(f){for(;;){while(q.length){const d=q.shift();if(d.type==='error')die(d.msg);if(f(d))return d}await new Promise(r=>wake=r)}}})})};
 const type=t=>d=>d.type===t;
