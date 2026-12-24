@@ -2725,7 +2725,7 @@ A.refresh();return A})();
 window.NET=(()=>{
 const el=document.createElement('div');el.id='online';el.className='scr';el.hidden=true;
 el.innerHTML=`<h2><small>2V2 &middot; PRIVATE ROOMS</small>ONLINE</h2><div id="oAuth" class="sl" hidden><select id="aMode"><option value="login">Log in</option><option value="register">Create account</option><option value="recover">Recover account</option></select><br>
-<input id="aUser" maxlength="254" autocomplete="username"> <input id="aEmail" type="email" placeholder="Email" autocomplete="email"> <input id="aCode" placeholder="Recovery code"> <input id="aPass" type="password" maxlength="128"> <input id="aPass2" type="password" maxlength="128" placeholder="Confirm password"> <button class="btn" id="aGo">Continue</button></div>
+<input id="aUser" maxlength="16" placeholder="Username" autocomplete="username"> <input id="aCode" placeholder="Recovery code"> <input id="aPass" type="password" maxlength="128"> <input id="aPass2" type="password" maxlength="128" placeholder="Confirm password"> <button class="btn" id="aGo">Continue</button></div>
 <div id="oKey" class="sl" hidden>Save this recovery code. It is shown only once and is the only way to reset your password:<br><b id="oKeyV" style="user-select:all"></b><br><button class="btn" id="oKeyOk">I saved it</button></div>
 <div id="oJoin" class="sl"><div>Signed in as <b id="oWho"></b> <button class="btn alt" id="aOut">Log out</button> <input id="aRedeem" maxlength="32" placeholder="Redeem code"> <button class="btn alt" id="aRedeemB">Redeem</button></div><input id="oName" hidden value=""><input id="oUrl" hidden value=""><button class="btn" id="oCreate">Create Private Room</button> <input id="oCode" maxlength="5" placeholder="CODE"> <button class="btn" id="oJoinB">Join Private Room</button></div>
 <div id="oLobby" class="sl" hidden>Room code <b id="oRoom" style="font-size:36px"></b> <button class="btn alt" id="oCopy">Copy Room Code</button><div id="oList"></div>Team <select id="oTeam"><option value="0">Blue</option><option value="1">Red</option></select> Character <select id="oChar"></select><br><button class="btn" id="oReady">Ready</button> <button class="btn" id="oStart">Start Match</button> <button class="btn alt" id="oLeave">Leave Room</button></div>
@@ -2787,11 +2787,11 @@ const leave=()=>{send({type:'leave'});sess=null;store(null);want=false;clearTime
 $('oLeave').onclick=leave;quit.onclick=leave;$('quit2').addEventListener('click',()=>{if(sess)leave()});
 $('oBack').onclick=()=>{if(sess)leave();el.hidden=true;$('menu').hidden=false;badge.hidden=true};
 const btn=document.createElement('button');btn.className='btn';btn.textContent='Play Online';btn.onclick=open;$('play').parentNode.appendChild(btn);
-const mode=()=>{const m=$('aMode').value;$('aUser').placeholder=m==='register'?'Username':'Username or email';$('aPass').placeholder=m==='recover'?'New password':'Password';$('aEmail').hidden=m!=='register';$('aCode').hidden=m!=='recover';$('aPass2').hidden=m==='login'};
+const mode=()=>{const m=$('aMode').value;$('aPass').placeholder=m==='recover'?'New password':'Password';$('aCode').hidden=m!=='recover';$('aPass2').hidden=m==='login'};
 function view(){const inside=!!ACCOUNT.user,key=!$('oKey').hidden;$('oAuth').hidden=inside||key;if(!L)$('oJoin').hidden=!inside||key;$('oWho').textContent=ACCOUNT.user||''}
 $('aMode').onchange=mode;mode();$('oKey').hidden=true;
 $('aGo').onclick=async()=>{const m=$('aMode').value,u=$('aUser').value.trim(),pass=$('aPass').value;msg('Please wait…');
- try{$('oKey').hidden=true;const d=await ACCOUNT.call(m,{username:u,login:u,email:$('aEmail').value,password:pass,confirm:$('aPass2').value,recovery:$('aCode').value});$('aPass').value=$('aPass2').value='';msg('');
+ try{$('oKey').hidden=true;const d=await ACCOUNT.call(m,{username:u,password:pass,confirm:$('aPass2').value,recovery:$('aCode').value});$('aPass').value=$('aPass2').value='';msg('');
   if(d.recovery){$('oKeyV').textContent=d.recovery;$('oKey').hidden=false;view()}else open2()}catch(e){msg(e.message)}};
 const open2=()=>{$('menu').hidden=false;el.hidden=true;open()};
 $('oKeyOk').onclick=()=>{$('oKey').hidden=true;$('oKeyV').textContent='';open2()};
